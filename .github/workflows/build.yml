@@ -3,12 +3,11 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write          # gh release create on v* tags
+  contents: read
 
 jobs:
   windows:
@@ -30,15 +29,10 @@ jobs:
           cuda: '12.1.0'
           method: network
 
-      # cutlass headers, cuBLASLt DLL, dvlt.exe + convert.exe, python\. A release
-      # tag also pulls the NVIDIA checkpoint and converts it (468 MB download).
+      # cutlass headers, cuBLASLt DLL, dvlt.exe + convert.exe, python\. Not the
+      # weights: CI never needs them, and releases do not carry them.
       - name: setup (build only)
-        if: github.ref_type != 'tag'
         run: call .\setup.bat nomodel || exit /b 1
-
-      - name: setup (build + weights)
-        if: github.ref_type == 'tag'
-        run: call .\setup.bat || exit /b 1
 
       # No GPU on the runner: the usage path (exits before any CUDA call) and
       # the numpy/scipy self-tests, on the python\ that ships, are what can be
@@ -54,14 +48,3 @@ jobs:
           path: |
             build/dvlt.exe
             build/convert.exe
-
-      - name: package
-        if: github.ref_type == 'tag'
-        shell: pwsh
-        run: ./package.ps1 -Version ${{ github.ref_name }}
-
-      - name: release
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create ${{ github.ref_name }} dist\dvlt-win64-${{ github.ref_name }}.zip --title ${{ github.ref_name }} --generate-notes

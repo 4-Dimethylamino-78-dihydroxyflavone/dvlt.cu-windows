@@ -22,16 +22,14 @@ Licensed under the Apache License, Version 2.0.
     Paper:   https://arxiv.org/abs/2605.30215
 
 ------------------------------------------------------------------------------
-Model weights (release archives only; not in this repository)
+Model weights (NOT included)
 ------------------------------------------------------------------------------
-The DVLT model weights (the nvidia/dvlt checkpoint) are NOT part of this source
-repository. They are released separately by NVIDIA under the NVIDIA License
-(non-commercial; research and evaluation use only). setup.bat fetches them from
-https://huggingface.co/nvidia/dvlt, and the release archives of dvlt.cu-windows
-redistribute the converted blob (model/weights.dvlt) under that same license,
-with its full text alongside as model/LICENSE.txt, as the license requires.
-Your use of the weights is governed by the NVIDIA License, not by this
-project's Apache-2.0 license.
+The DVLT model weights (the nvidia/dvlt checkpoint) are NOT distributed with
+this project, neither in this repository nor in its releases. They are released
+separately by NVIDIA under the NVIDIA License (non-commercial; research and
+evaluation use only) and are fetched at setup time from
+https://huggingface.co/nvidia/dvlt. Your use of the weights is governed by the
+NVIDIA License, not by this project's Apache-2.0 license.
 
 ------------------------------------------------------------------------------
 Windows port (dvlt.cu-windows)
@@ -44,8 +42,10 @@ licensed under the Apache License, Version 2.0 (see LICENSE); the upstream
 notice above is retained unchanged.
 
 Release archives additionally contain cublasLt64_12.dll, the NVIDIA cuBLASLt
-runtime, redistributed under the NVIDIA CUDA Toolkit EULA as a listed
-redistributable runtime library.
+runtime, unmodified, for use by dvlt.exe. It is redistributed under the NVIDIA
+CUDA Toolkit EULA (Attachment A), whose text is in the archive as
+NVIDIA-CUDA-EULA.txt, and is not covered by the Apache License. This project is
+not sponsored or endorsed by NVIDIA.
 
 ------------------------------------------------------------------------------
 Third-party components

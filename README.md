@@ -8,21 +8,31 @@ wrappers that make it a field tool: an auto-sizing `reconstruct.bat`, a long-seq
 and a post-processor that writes upright PLY/GLB/LAS and the COLMAP / Nerfstudio layouts 3DGS trainers
 expect.
 
-**Every release zip is self-contained.** The exe, the one CUDA DLL it needs, the model weights, a
-private Python runtime and a sample scene are all inside. Unzip, run. Nothing to install, nothing
-on PATH, no conda.
-
 ## Run it
 
-1. Download `dvlt-win64-<version>.zip` from [Releases](../../releases/latest) and unzip it anywhere.
-2. In a terminal (cmd or PowerShell) opened in that folder:
+**Without building anything.** The [release](../../releases/latest) is the engine alone: `dvlt.exe` and
+the one CUDA DLL it needs. [vdvlt](https://github.com/4-Dimethylamino-78-dihydroxyflavone/vdvlt) is the
+command that drives it, and it fetches the model weights itself.
+
+1. Unzip `dvlt-engine-<version>-windows-x64.zip` from [Releases](../../releases/latest).
+2. Put `vdvlt.exe` from [its release](https://github.com/4-Dimethylamino-78-dihydroxyflavone/vdvlt/releases/latest)
+   in the same folder, beside `dvlt.exe`.
+3. In a terminal opened in that folder:
 
    ```
-   .\reconstruct.bat inputs\shoe output\shoe
+   .\vdvlt --fetch
+   .\vdvlt C:\Photos\scene
    ```
 
-3. Look at `output\shoe\scene_upright.ply` or `scene.glb` in any point-cloud viewer, or open
-   `tools\viewer.html` in a browser and drag `scene.ply` + `poses.json` onto it to see the cameras too.
+**From this repository.** `setup.bat` builds the engine and sets up everything the wrappers below need
+(see [Build from source](#build-from-source)). Then:
+
+```
+.\reconstruct.bat inputs\shoe output\shoe
+```
+
+Look at `output\shoe\scene_upright.ply` or `scene.glb` in any point-cloud viewer, or open
+`tools\viewer.html` in a browser and drag `scene.ply` + `poses.json` onto it to see the cameras too.
 
 What it needs from the machine:
 
@@ -81,7 +91,7 @@ kept as written and line 1 becomes the reference camera. A directory is sorted b
   fit the system code page, as `dvlt.exe` opens paths through it, and an unfit name is reported
   before any GPU work. A merge may drop orphaned frames: re-run post-processing on a merged folder
   with `--images <out>\merged\images.txt`, the frames it kept in pose order.
-- Python: the local `python\` when present (release zips ship it, `setup.bat` builds it), else the
+- Python: the local `python\` when present (`setup.bat` builds it), else the
   first `python.exe` on PATH, named in the banner. A list whose images cannot be counted (no
   working Python, a UTF-16 file) stops the run instead of single-passing an unknown count.
 - Any failure in `dvlt.exe`, `dvlt_long.py` or post-processing ends the run with a non-zero exit code.
@@ -152,8 +162,12 @@ wrappers prefer. Each step is skipped when its output exists. Afterwards:
 - `python\python.exe dvlt_long.py --self-test` runs the aligner's numeric tests.
 - `setup_python.ps1` alone rebuilds `python\` (embeddable CPython 3.11.9 + `requirements.txt`,
   `sys.path` pinned inside the folder so no host Python can shadow it), e.g. after editing the pins.
-- `package.ps1` assembles the release zip in `dist\`, which is what CI does on a `v*` tag
-  (`.github/workflows/build.yml`; plain pushes just build and smoke-test).
+- `package.ps1 -Version 0.1.0 -Engine` assembles the release zip in `dist\`: the engine, its DLL and
+  the licences. Without `-Engine` it bundles the whole folder, weights and Python included, for
+  carrying to another machine. Releases are made by hand, after a run on a real card, which CI does
+  not have; CI builds and smoke-tests every push.
+- MSVC writes the full path of some source files into the exe. For a release, set
+  `CL=/d1trimfile:<this folder>\` before `build.bat` to keep them out.
 
 The repo layout is upstream's, so a diff against yassa9/dvlt.cu stays readable:
 
@@ -167,9 +181,8 @@ setup.bat  build.bat  package.ps1                  fetch / build / bundle
 ```
 
 `setup.bat` adds `cublasLt64_12.dll`, `model\weights.dvlt` (+ its license) and `python\`
-(embeddable CPython 3.11 with numpy, scipy, pillow, trimesh); a release zip is that same folder
-with `inputs\shoe\`. Every runtime dependency lives inside it: nothing is installed, nothing on
-PATH is changed.
+(embeddable CPython 3.11 with numpy, scipy, pillow, trimesh). Every runtime dependency lives inside
+the folder: nothing is installed, nothing on PATH is changed.
 
 ## What the port changes
 
@@ -209,10 +222,9 @@ Based on yassa9/dvlt.cu at `440a9f5` (2026-06-04). Kernels and numerics are upst
 - **Code**: Apache License 2.0 ([LICENSE](LICENSE)), upstream dvlt.cu and this port alike. See
   [NOTICE](NOTICE) and [THIRD_PARTY.md](THIRD_PARTY.md) for CUTLASS, stb_image and the reimplemented
   algorithms.
-- **Model weights** (`model\weights.dvlt` in release zips): NVIDIA's `nvidia/dvlt` checkpoint under
-  the [NVIDIA License](https://huggingface.co/nvidia/dvlt/blob/main/LICENSE.txt), which permits
-  redistribution with its text attached (`model\LICENSE.txt`) and restricts use to
-  **non-commercial research and evaluation**. They are not in this repository; `setup.bat` fetches
-  them, with that license, from NVIDIA.
-- **cuBLASLt** (`cublasLt64_12.dll`): NVIDIA CUDA Toolkit EULA, a listed redistributable runtime
-  library.
+- **Model weights** (`model\weights.dvlt`): NVIDIA's `nvidia/dvlt` checkpoint under the
+  [NVIDIA License](https://huggingface.co/nvidia/dvlt/blob/main/LICENSE.txt), which restricts use to
+  **non-commercial research and evaluation**. They are in neither this repository nor the releases;
+  `setup.bat` and `vdvlt --fetch` get them, with that license, from NVIDIA.
+- **cuBLASLt** (`cublasLt64_12.dll`, in the releases): NVIDIA's, under the CUDA Toolkit EULA, which
+  lists it as redistributable with an application. It is not covered by the Apache license.

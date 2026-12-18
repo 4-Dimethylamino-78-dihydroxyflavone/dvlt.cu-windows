@@ -38,7 +38,7 @@ REM dvlt.exe reads assets\logo.txt from the cwd.
 set "ROOT=%~dp0"
 cd /d "%ROOT%"
 set "DVLT=%ROOT%dvlt.exe"
-REM Python: the local python\ (setup.bat builds it, release zips ship it), else
+REM Python: the local python\ (setup.bat builds it), else
 REM the first python.exe on PATH - named in the banner, since a PATH python may
 REM lack numpy/scipy/trimesh.
 set "PY=%ROOT%python\python.exe"
@@ -226,9 +226,9 @@ if not defined CUBLAS set "MISSING=!MISSING! cublasLt64_12.dll"
 if not exist "%ROOT%model\weights.dvlt" set "MISSING=!MISSING! model\weights.dvlt"
 if defined MISSING (
     echo Not found in !ROOT!:!MISSING!
-    echo Download the ready-to-run zip and unzip it:
+    echo Run setup.bat to build everything here ^(needs the CUDA toolkit and Visual Studio 2022^).
+    echo To run without building, use the engine release and vdvlt, see README.md:
     echo   https://github.com/4-Dimethylamino-78-dihydroxyflavone/dvlt.cu-windows/releases/latest
-    echo or run setup.bat to build everything here ^(needs the CUDA toolkit and Visual Studio 2022^).
     exit /b 1
 )
 if not defined PY (

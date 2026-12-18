@@ -35,7 +35,7 @@ rmdir /s /q "ext\cutlass.tmp"
 REM --- 2. cuBLASLt: the single CUDA DLL dvlt.exe imports (cudart is linked
 REM static). Windows loads it from the exe's own folder, so it lives next to
 REM dvlt.exe; the CUDA EULA lists it as redistributable, so the release zip
-REM carries it too.
+REM carries it too, with the EULA beside it.
 if exist "cublasLt64_12.dll" (echo == cublasLt64_12.dll present, skipping & goto :dll_done)
 if not defined CUDA_PATH (echo ERROR: CUDA_PATH is not set - install the CUDA 12.x toolkit & exit /b 1)
 if not exist "%CUDA_PATH%\bin\cublasLt64_12.dll" (echo ERROR: cublasLt64_12.dll not found under CUDA_PATH\bin & exit /b 1)
